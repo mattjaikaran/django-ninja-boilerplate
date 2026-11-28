@@ -81,6 +81,26 @@ steps in order. Skip none.
     git push origin <branch>
     # /tmp/pr-body.md has the sections Story, Changes, Verification,
     # Notes for human reviewer (the shape worker_once.py writes)
+    # Story: the ticket title. Changes: what changed. Verification: the
+    # ticket's Verify commands with their results. Notes: tradeoffs,
+    # out-of-scope changes, questions, or None.
+    cat > /tmp/pr-body.md <<EOF
+    ## Story
+
+    <ticket title>.
+
+    ## Changes
+
+    - <what changed>
+
+    ## Verification
+
+    - <Verify command>: <result>
+
+    ## Notes for human reviewer
+
+    None
+    EOF
     gh pr create --base main --head <branch> \
       --title "T-NNN <ticket title>" \
       --body-file /tmp/pr-body.md \
