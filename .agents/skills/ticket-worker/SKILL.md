@@ -79,9 +79,11 @@ steps in order. Skip none.
 
     ```bash
     git push origin <branch>
+    # /tmp/pr-body.md has the sections Story, Changes, Verification,
+    # Notes for human reviewer (the shape worker_once.py writes)
     gh pr create --base main --head <branch> \
       --title "T-NNN <ticket title>" \
-      --body "Ticket: docs/tickets/T-NNN-slug.md\n\n## Story\n\n<ticket title>.\n\n## Changes\n\n<what changed>\n\n## Verification\n\n<Verify and gauntlet results>\n\n## Notes for human reviewer\n\nNone" \
+      --body-file /tmp/pr-body.md \
       --reviewer <maintainer>
     ```
 
