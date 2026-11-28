@@ -359,7 +359,11 @@ def succeed(runner: Runner, ticket: tickets.Ticket, tree: Path) -> int:
     write(
         runner,
         body,
-        f"Ticket: {ticket_rel(ticket)}\n\nVerify and `{gauntlet}` passed.\n",
+        f"Ticket: {ticket_rel(ticket)}\n\n"
+        f"## Story\n\n{ticket.title}.\n\n"
+        f"## Changes\n\nSee the ticket's Change section.\n\n"
+        f"## Verification\n\nVerify and `{gauntlet}` passed.\n\n"
+        f"## Notes for human reviewer\n\nNone.\n",
     )
     url = runner.must(pr_command(ticket, body, draft=False), tree).strip()
     if not runner.dry_run:
