@@ -12,6 +12,8 @@ from typing import Any
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
+from core.db_routing import replica_database
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -252,6 +254,14 @@ DATABASES = {
         "OPTIONS": _db_options,
     }
 }
+
+# Read replica (ROADMAP 4.24). Reads reach "replica" only inside
+# core.db_routing.read_replica(); every write stays on "default". Unset, the
+# alias is a copy of "default", so nothing changes until an operator sets the
+# URL. See "Read replica" in docs/ARCHITECTURE.md.
+DATABASE_REPLICA_URL = env.str("DATABASE_REPLICA_URL", default="")
+DATABASES["replica"] = replica_database(DATABASES["default"], DATABASE_REPLICA_URL)
+DATABASE_ROUTERS = ["core.db_routing.ReplicaRouter"]
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators

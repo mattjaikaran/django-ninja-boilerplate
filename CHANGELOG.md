@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Added: opt-in read replica. `core.db_routing.read_replica()` sends reads
+  to the `replica` alias once `DATABASE_REPLICA_URL` is set; unset, every
+  read and write stays on `default` (#96).
+
 ### Removed
 
 - Removed: `CLAUDE.md`; `AGENTS.md` is the only agent file. The AGENT-DOCS

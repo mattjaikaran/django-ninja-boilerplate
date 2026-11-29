@@ -11,6 +11,8 @@ credentials that Compose also takes from .env.
 
 import os
 
+from core.db_routing import replica_database
+
 from .common import *
 
 # Test mode
@@ -46,6 +48,10 @@ else:
             "NAME": BASE_DIR / "test_db.sqlite3",
         }
     }
+
+# The block above replaces the dict named in common.py, so rebuild the replica
+# alias here. TEST MIRROR keeps it on the default test database.
+DATABASES["replica"] = replica_database(DATABASES["default"], DATABASE_REPLICA_URL)
 
 # Use local memory cache for tests (no Redis required)
 CACHES = {

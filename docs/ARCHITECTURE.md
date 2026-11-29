@@ -837,11 +837,18 @@ Each process owns one pool. Size it against Postgres `max_connections`
 (default 100):
 
 ```
-web peak    = GUNICORN_WORKERS x DB_POOL_MAX_SIZE        (x replicas)
-worker peak = task worker processes x 1                  (pool disabled)
-total       = web peak + worker peak + migrations/admin  < max_connections
+web peak     = GUNICORN_WORKERS x DB_POOL_MAX_SIZE       (x replicas)
+replica peak = the same again, only when code reads via the "replica" alias
+worker peak  = task worker processes x 1                 (pool disabled)
+total        = web peak + replica peak + worker peak + migrations/admin
+```
+
+The replica pool counts against the primary while `DATABASE_REPLICA_URL` is
+unset, and against the replica when it is set. Routing alone never opens it.
 
 Defaults in the prod Compose stack:
+
+```
   4 Gunicorn workers x 10 = 40
   Celery concurrency 4 + beat 1 = 5
   total about 45 of 100
@@ -871,3 +878,30 @@ connections.
 
 The opt-in AI layer (`ai` extra, `core/ai/`) uses this path: see
 [AI_LAYER.md](./AI_LAYER.md).
+
+#### Read replica
+
+Reads go to `default` unless the caller opts in and `DATABASE_REPLICA_URL` is
+set. Wrap the work in `core.db_routing.read_replica()`:
+
+```python
+from core.db_routing import read_replica
+
+with read_replica():
+    rows = list(Todo.objects.all())  # reads from "replica"
+```
+
+`Model.objects.using("replica")` is the per-queryset alternative. Writes always
+use `default`, `ReplicaRouter.allow_migrate` refuses `replica`, and a relation
+between a `default` row and a `replica` row is allowed.
+
+With the URL unset the alias is a copy of `default`, so routing alone never
+opens a second pool. `replica_database()` sets `TEST["MIRROR"] = "default"`,
+so the test run creates one database, not two. Under the sqlite test settings
+that mirror shares the default connection's file, so a test that sets
+`DATABASE_REPLICA_URL` and reads through `replica` inside a transaction can
+hit sqlite's table lock; run it with `TEST_DB=postgres`.
+
+Each alias owns its own psycopg pool, created on first use. A process that
+reads through `replica` can hold `DB_POOL_MAX_SIZE` more connections: to the
+primary while the URL is unset, to the replica once it is set.
