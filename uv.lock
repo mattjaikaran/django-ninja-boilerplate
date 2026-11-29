@@ -1186,7 +1186,7 @@ requires-dist = [
     { name = "charset-normalizer", specifier = ">=3.4.7" },
     { name = "commitizen", marker = "extra == 'dev'", specifier = ">=4.1.0" },
     { name = "cryptography", specifier = ">=43.0.1" },
-    { name = "django", specifier = ">=5.2,<6" },
+    { name = "django", specifier = ">=5.2,<7" },
     { name = "django-ai-boost", marker = "extra == 'dev'", specifier = ">=0.9.0" },
     { name = "django-anymail", extras = ["resend"], specifier = ">=14.0" },
     { name = "django-celery-beat", specifier = ">=2.9.0" },
