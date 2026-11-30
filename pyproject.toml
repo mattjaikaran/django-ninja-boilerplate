@@ -180,7 +180,7 @@ ai = [
 ]
 # Sentry or GlitchTip error reporting (core/observability/sentry.py).
 sentry = [
-    "sentry-sdk[django]>=2.71.0,<3",
+    "sentry-sdk[django]>=2.71.0,<4",
 ]
 
 [project.urls]
