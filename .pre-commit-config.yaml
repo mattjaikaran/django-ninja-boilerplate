@@ -20,6 +20,14 @@ default_language_version:
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 
 repos:
+  - repo: local
+    hooks:
+      - id: commit-subjects
+        name: "commit subject: type(scope): Summary, 50 chars"
+        entry: sh -c 'python3 scripts/commit-subject-check "${1:-$(git rev-parse --git-dir)/COMMIT_EDITMSG}"' sh
+        language: system
+        stages: [commit-msg]
+        always_run: true
   # ===========================================
   # General file checks (pre-commit-hooks)
   # ===========================================
