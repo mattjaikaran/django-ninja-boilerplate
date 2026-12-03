@@ -111,6 +111,24 @@ class CommitSubjectCheck(unittest.TestCase):
             os.unlink(fh.name)
         self.assertEqual(ccs.main(["x"]), 2)
 
+    def test_warns_on_missing_blank_line(self):
+        self.assertEqual(len(ccs.warnings("feat(x): Add y\nbody here\n")), 1)
+        self.assertEqual(ccs.warnings("feat(x): Add y\n\nbody here\n"), [])
+
+    def test_warns_on_long_body_line(self):
+        long = "word " * 16
+        self.assertEqual(len(ccs.warnings("feat(x): Add y\n\n" + long + "\n")), 1)
+        self.assertEqual(ccs.warnings("feat(x): Add y\n\n" + "word " * 14 + "\n"), [])
+
+    def test_warnings_do_not_fail_commit(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", delete=False) as fh:
+            fh.write("feat(x): Add y\nno blank line\n")
+        try:
+            self.assertEqual(ccs.main(["x", fh.name]), 0)
+        finally:
+            os.unlink(fh.name)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
