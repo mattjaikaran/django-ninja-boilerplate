@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""commit-subject-check: enforce `type(scope): Summary` on commit subjects.
+
+Usage: commit-subject-check <commit-msg-file>
+Exit 0 when the subject passes or is skipped, 1 with messages on stderr otherwise.
+Dependency-free (Python 3 standard library only).
+"""
+import re
+import sys
+
+LIMIT = 50
+TYPES = "feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+SUBJECT_RE = re.compile(r"^(%s)(\([a-z0-9/,._-]+\))?: (.+)$" % TYPES)
+SKIP_PREFIXES = ("Merge ", 'Revert "', "fixup!", "squash!", "amend!")
+EXAMPLE = "feat(prism): Add situational split coverage audit"
+BODY_WRAP = 72
+
+
+def subject_of(text):
+    """First non-comment, non-empty line, or None for empty/comment-only messages."""
+    for line in text.splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        return line.rstrip()
+    return None
+
+
+def check(text):
+    """Return a list of problems; an empty list means the message passes."""
+    subject = subject_of(text)
+    if subject is None:
+        return []
+    if subject.startswith(SKIP_PREFIXES):
+        return []
+    problems = []
+    if len(subject) > LIMIT:
+        problems.append(
+            "commit subject is %d characters; the limit is %d: %s"
+            % (len(subject), LIMIT, subject)
+        )
+    m = SUBJECT_RE.match(subject)
+    if not m:
+        problems.append("commit subject must match type(scope): Summary: %s" % subject)
+    else:
+        summary = m.group(3)
+        if not summary[0].isupper():
+            problems.append("commit subject summary must start with a capital letter: %s" % subject)
+        if summary.endswith("."):
+            problems.append("commit subject must not end with a period: %s" % subject)
+    if re.search(r"co-authored-by", text, re.IGNORECASE):
+        problems.append("commit message must not contain a Co-Authored-By trailer")
+    return problems
+
+
+def warnings(text):
+    """Return WARN-only notes (never fail the commit): blank line after subject, body wrap."""
+    lines = [l.rstrip() for l in text.splitlines() if not l.startswith("#")]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if not lines or lines[0].startswith(SKIP_PREFIXES):
+        return []
+    out = []
+    if len(lines) > 1 and lines[1].strip():
+        out.append("warning: second line should be blank, separating the subject from the body")
+    for n, line in enumerate(lines[2:], start=3):
+        if len(line) > BODY_WRAP and not line.startswith(("http", "    ", "\t")):
+            out.append("warning: body line %d is %d characters; wrap at %d" % (n, len(line), BODY_WRAP))
+    return out
+
+
+def main(argv):
+    if len(argv) != 2:
+        print("usage: commit-subject-check <commit-msg-file>", file=sys.stderr)
+        return 2
+    with open(argv[1], encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    for w in warnings(text):
+        print("commit-subject-check: " + w, file=sys.stderr)
+    problems = check(text)
+    if not problems:
+        return 0
+    for p in problems:
+        print("commit-subject-check: " + p, file=sys.stderr)
+    print("commit-subject-check: valid example: " + EXAMPLE, file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
