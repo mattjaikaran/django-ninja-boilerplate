@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Tests for commit-subject-check. Run: python3 test_commit_subject_check.py"""
+
 import importlib.machinery
 import importlib.util
 import os
-import sys
 import unittest
+from pathlib import Path
 
-here = os.path.dirname(os.path.abspath(__file__))
-loader = importlib.machinery.SourceFileLoader("ccs", os.path.join(here, "commit-subject-check"))
+here = str(Path(__file__).resolve().parent)
+loader = importlib.machinery.SourceFileLoader(
+    "ccs", os.path.join(here, "commit-subject-check")
+)
 spec = importlib.util.spec_from_loader("ccs", loader)
 ccs = importlib.util.module_from_spec(spec)
 loader.exec_module(ccs)
@@ -15,10 +18,10 @@ loader.exec_module(ccs)
 
 class CommitSubjectCheck(unittest.TestCase):
     def ok(self, msg):
-        self.assertEqual(ccs.check(msg), [], msg)
+        assert ccs.check(msg) == [], msg
 
     def bad(self, msg):
-        self.assertTrue(ccs.check(msg), "expected a problem for %r" % msg)
+        assert ccs.check(msg), f"expected a problem for {msg!r}"
 
     def test_valid_with_scope(self):
         self.ok("feat(hooks): Add commit subject check\n")
@@ -28,20 +31,20 @@ class CommitSubjectCheck(unittest.TestCase):
 
     def test_exactly_50_chars_passes(self):
         subject = "feat(hooks): " + "A" * (50 - len("feat(hooks): "))
-        self.assertEqual(len(subject), 50)
+        assert len(subject) == 50
         self.ok(subject + "\n")
 
     def test_51_chars_fails(self):
         subject = "feat(hooks): " + "A" * (51 - len("feat(hooks): "))
-        self.assertEqual(len(subject), 51)
+        assert len(subject) == 51
         problems = ccs.check(subject + "\n")
-        self.assertTrue(any("51 characters; the limit is 50" in p for p in problems))
+        assert any("51 characters; the limit is 50" in p for p in problems)
 
     def test_real_long_subject_reports_length_and_case(self):
         msg = "feat(prism): add situational split coverage audit (S-PRISM-53)\n"
         problems = ccs.check(msg)
-        self.assertTrue(any("62 characters; the limit is 50" in p for p in problems))
-        self.assertTrue(any("capital letter" in p for p in problems))
+        assert any("62 characters; the limit is 50" in p for p in problems)
+        assert any("capital letter" in p for p in problems)
 
     def test_lowercase_summary_fails(self):
         self.bad("feat(api): add endpoint\n")
@@ -81,13 +84,13 @@ class CommitSubjectCheck(unittest.TestCase):
     def test_unicode_counted_by_characters(self):
         # 49 characters but more than 49 bytes in UTF-8.
         subject = "feat(i18n): Add " + "é" * (50 - len("feat(i18n): Add "))
-        self.assertEqual(len(subject), 50)
-        self.assertGreater(len(subject.encode("utf-8")), 50)
+        assert len(subject) == 50
+        assert len(subject.encode("utf-8")) > 50
         self.ok(subject + "\n")
 
     def test_unicode_over_limit_fails(self):
         subject = "feat(i18n): Add " + "é" * (51 - len("feat(i18n): Add "))
-        self.assertTrue(any("51 characters" in p for p in ccs.check(subject + "\n")))
+        assert any("51 characters" in p for p in ccs.check(subject + "\n"))
 
     def test_bad_type_fails(self):
         self.bad("wip: Something\n")
@@ -97,37 +100,39 @@ class CommitSubjectCheck(unittest.TestCase):
 
     def test_main_exit_codes(self):
         import tempfile
+
         with tempfile.NamedTemporaryFile("w", delete=False) as fh:
             fh.write("feat: Add thing\n")
         try:
-            self.assertEqual(ccs.main(["x", fh.name]), 0)
+            assert ccs.main(["x", fh.name]) == 0
         finally:
-            os.unlink(fh.name)
+            Path(fh.name).unlink()
         with tempfile.NamedTemporaryFile("w", delete=False) as fh:
             fh.write("feat: add thing\n")
         try:
-            self.assertEqual(ccs.main(["x", fh.name]), 1)
+            assert ccs.main(["x", fh.name]) == 1
         finally:
-            os.unlink(fh.name)
-        self.assertEqual(ccs.main(["x"]), 2)
+            Path(fh.name).unlink()
+        assert ccs.main(["x"]) == 2
 
     def test_warns_on_missing_blank_line(self):
-        self.assertEqual(len(ccs.warnings("feat(x): Add y\nbody here\n")), 1)
-        self.assertEqual(ccs.warnings("feat(x): Add y\n\nbody here\n"), [])
+        assert len(ccs.warnings("feat(x): Add y\nbody here\n")) == 1
+        assert ccs.warnings("feat(x): Add y\n\nbody here\n") == []
 
     def test_warns_on_long_body_line(self):
         long = "word " * 16
-        self.assertEqual(len(ccs.warnings("feat(x): Add y\n\n" + long + "\n")), 1)
-        self.assertEqual(ccs.warnings("feat(x): Add y\n\n" + "word " * 14 + "\n"), [])
+        assert len(ccs.warnings("feat(x): Add y\n\n" + long + "\n")) == 1
+        assert ccs.warnings("feat(x): Add y\n\n" + "word " * 14 + "\n") == []
 
     def test_warnings_do_not_fail_commit(self):
         import tempfile
+
         with tempfile.NamedTemporaryFile("w", delete=False) as fh:
             fh.write("feat(x): Add y\nno blank line\n")
         try:
-            self.assertEqual(ccs.main(["x", fh.name]), 0)
+            assert ccs.main(["x", fh.name]) == 0
         finally:
-            os.unlink(fh.name)
+            Path(fh.name).unlink()
 
 
 if __name__ == "__main__":
