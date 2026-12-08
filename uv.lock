@@ -1203,7 +1203,7 @@ requires-dist = [
     { name = "django-q2", marker = "extra == 'django-q'", specifier = ">=1.7.0" },
     { name = "django-redis", specifier = ">=5.4.0" },
     { name = "django-rq", marker = "extra == 'django-rq'", specifier = ">=2.10.0" },
-    { name = "django-safe-migrations", marker = "extra == 'dev'", specifier = "==0.7.1" },
+    { name = "django-safe-migrations", marker = "extra == 'dev'", specifier = "==0.8.1" },
     { name = "django-storages", specifier = ">=1.14.6" },
     { name = "django-stubs", marker = "extra == 'dev'", specifier = ">=5.1.0" },
     { name = "django-unfold", specifier = ">=0.52.0" },
@@ -1363,14 +1363,14 @@ wheels = [
 
 [[package]]
 name = "django-safe-migrations"
-version = "0.7.1"
+version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/a1/88b7c68ab3bb338edcddc44f099bb6fd03e49b5784b3bd5f214017c6ae87/django_safe_migrations-0.7.1.tar.gz", hash = "sha256:45548dfad05fccafb4c3b36ce076598bf11eb8f6c984f406bc020651b7688995", size = 261739, upload-time = "2026-06-04T23:53:54.276Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/31/dd/3bfa028339bd425fd2aff72243fd65841c420f713bf7d27d702f640ecf61/django_safe_migrations-0.8.1.tar.gz", hash = "sha256:0b4f1fd2b7c280c270425ac67baa6cb7aba8a2704d43d840604f14ffe71c06fb", size = 264924, upload-time = "2026-12-01T12:01:34.878Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/53/39ed34371895d2bb0a5787c1e4a716070f9d0b7801a45fa4e9e7fb075b2f/django_safe_migrations-0.7.1-py3-none-any.whl", hash = "sha256:9be1cc93b2cd3c50defd7b21ae6fcda259e9e35a13d81d2a75d9da9c3d8f3555", size = 110413, upload-time = "2026-06-04T23:53:53.003Z" },
+    { url = "https://files.pythonhosted.org/packages/48/7e/891cae07b038ebb894b603e04ed758bff198a2a2282d75bfc1c5040f8e23/django_safe_migrations-0.8.1-py3-none-any.whl", hash = "sha256:dd0070fbe4e8ec0cf18a16bed748eee568fc864600ee425e9e12d575b89abd5a", size = 128752, upload-time = "2026-12-01T12:01:33.485Z" },
 ]
 
 [[package]]
