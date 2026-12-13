@@ -5,6 +5,7 @@ from .backends import (
     DjangoEmailBackend,
     EmailSendError,
     ResendEmailBackend,
+    SequenzyEmailBackend,
     SimpleEmailBackend,
 )
 from .service import EmailService, is_resend_backend_active
@@ -24,6 +25,7 @@ __all__ = [
     "EmailTemplateData",
     "EmailTemplateRenderer",
     "ResendEmailBackend",
+    "SequenzyEmailBackend",
     "SimpleEmailBackend",
     "default_email_service",
     "is_resend_backend_active",

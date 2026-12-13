@@ -223,3 +223,73 @@ class ResendEmailBackend(DjangoBaseEmailBackend):
                     raise
 
         return sent_count
+
+
+class SequenzyEmailBackend(DjangoBaseEmailBackend):
+    """Django email backend that sends transactional mail via the Sequenzy API.
+
+    Configure by setting in Django settings:
+        EMAIL_BACKEND = "core.services.email.backends.SequenzyEmailBackend"
+        SEQUENZY_API_KEY = "<your-sequenzy-api-key>"
+    """
+
+    def __init__(self, fail_silently: bool = False, **kwargs: Any) -> None:
+        super().__init__(fail_silently=fail_silently, **kwargs)
+        from django.conf import settings
+
+        self._api_key: str = getattr(settings, "SEQUENZY_API_KEY", "")
+        self._api_url: str = getattr(settings, "SEQUENZY_API_URL", "")
+        if not self._api_key:
+            logger.warning(
+                "SequenzyEmailBackend: SEQUENZY_API_KEY is not set. "
+                "Emails will not be delivered."
+            )
+
+    def send_messages(self, email_messages: Sequence[EmailMessage]) -> int:
+        if not email_messages:
+            return 0
+
+        from django.conf import settings
+
+        from .sequenzy import send_via_sequenzy
+
+        sent_count = 0
+        for message in email_messages:
+            try:
+                from_email: str = message.from_email or getattr(
+                    settings, "DEFAULT_FROM_EMAIL", "noreply@example.com"
+                )
+                html_body: str | None = None
+                for content, mimetype in getattr(message, "alternatives", []):
+                    if mimetype == "text/html":
+                        html_body = content
+                        break
+
+                send_via_sequenzy(
+                    api_key=self._api_key,
+                    from_email=from_email,
+                    to=list(message.to),
+                    subject=message.subject,
+                    html_body=html_body,
+                    text_body=message.body,
+                    cc=list(message.cc) if message.cc else None,
+                    bcc=list(message.bcc) if message.bcc else None,
+                    reply_to=message.reply_to[0] if message.reply_to else None,
+                    api_url=self._api_url or None,
+                )
+                sent_count += 1
+                logger.debug(
+                    "SequenzyEmailBackend: sent '%s' to %s",
+                    message.subject,
+                    message.to,
+                )
+            except Exception:
+                logger.exception(
+                    "SequenzyEmailBackend: failed to send '%s' to %s",
+                    getattr(message, "subject", "<unknown>"),
+                    getattr(message, "to", []),
+                )
+                if not self.fail_silently:
+                    raise
+
+        return sent_count
