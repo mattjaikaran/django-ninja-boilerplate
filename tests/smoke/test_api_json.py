@@ -16,6 +16,7 @@ from ninja.parser import Parser
 from ninja.renderers import JSONRenderer
 
 from api.urls import api
+from billing.schemas.billing_schema import PlanSchema
 
 
 def _render(data) -> dict:
@@ -84,3 +85,26 @@ def test_non_object_json_body_returns_422(smoke_client):
         "/api/token/pair", data="[1,2]", content_type="application/json"
     )
     assert response.status_code == 422
+
+
+@pytest.mark.smoke
+def test_plan_amount_stays_a_json_number():
+    """GET /billing/plans kept amount as a number; the schema must not change it."""
+    plan = PlanSchema(
+        id="00000000-0000-0000-0000-000000000001",
+        name="Pro",
+        description="d",
+        stripe_price_id="price_1",
+        stripe_product_id="prod_1",
+        amount=decimal.Decimal("12.50"),
+        currency="usd",
+        interval="month",
+        features=[],
+        is_active=True,
+        is_free=False,
+        created_at="2026-01-01T00:00:00Z",
+        updated_at="2026-01-01T00:00:00Z",
+    )
+    body = _render(plan.model_dump(by_alias=True))
+    assert body["amount"] == 12.5
+    assert isinstance(body["amount"], float)
