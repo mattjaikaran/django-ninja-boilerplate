@@ -22,8 +22,6 @@ from api.exceptions import (
     handle_generic_exception,
 )
 from api.healthcheck import HealthCheckController
-from api.parsers import ORJSONParser
-from api.renderers import ORJSONRenderer
 from atlas.views import atlas_admin_view, atlas_data_view, atlas_regenerate_view
 from core.controllers import (
     APIKeyController,
@@ -76,8 +74,6 @@ api = NinjaExtraAPI(
     title="Django Ninja Boilerplate API",
     description="API documentation for the Django Ninja Boilerplate API",
     urls_namespace="boilerplate_api",
-    renderer=ORJSONRenderer(),
-    parser=ORJSONParser(),
     openapi_url="/openapi.json" if _docs_enabled else None,
     docs_url="/docs" if _docs_enabled else None,
     docs_decorator=staff_member_required if settings.API_DOCS == "staff" else None,

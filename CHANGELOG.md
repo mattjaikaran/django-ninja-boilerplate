@@ -16,6 +16,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Removed
 
+- Removed: the orjson renderer and parser (`api/renderers.py`, `api/parsers.py`) and the `orjson` dependency. The API now uses Django Ninja's default JSON renderer and parser; see the Unreleased note in `docs/MIGRATION.md`.
 - Removed: `CLAUDE.md`; `AGENTS.md` is the only agent file. The AGENT-DOCS
   gate fails when `CLAUDE.md` exists (#92).
 

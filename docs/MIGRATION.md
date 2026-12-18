@@ -5,7 +5,6 @@ Step-by-step guide for upgrading existing codebases that forked this boilerplate
 ## Overview of Changes in v1.6.0
 
 1. **Valkey replaces Redis** as the default cache/broker (wire-compatible, no data changes)
-2. **orjson** is now the global JSON renderer/parser for all API responses
 3. **API Key authentication** added (new model, migration required)
 4. **Pluggable task queue backends** (Celery remains default, no changes needed)
 5. **ty type checker** added alongside mypy
@@ -105,14 +104,20 @@ Railway now offers a native Valkey template: https://railway.com/deploy/valkey-1
 
 Set `VALKEY_URL` in your Railway environment to the Valkey service's internal URL. The `REDIS_URL` alias also works.
 
-## Step 3: orjson Global Renderer
+## Step 3: orjson Removed (Ninja Default JSON)
 
-orjson is now the default JSON renderer/parser for all Django Ninja API responses. This is a performance upgrade (2-10x faster) with no breaking changes for API consumers — the output is standard JSON.
+Earlier releases used a global orjson renderer and parser. They are removed, so the API uses Django Ninja's default JSON renderer and parser and the `orjson` dependency is gone.
 
 ### What changed:
-- `api/renderers.py` — new `ORJSONRenderer` class
-- `api/parsers.py` — new `ORJSONParser` class
-- `api/urls.py` — `NinjaExtraAPI` now uses `renderer=ORJSONRenderer()` and `parser=ORJSONParser()`
+- `api/renderers.py` and `api/parsers.py` are deleted.
+- `api/urls.py` no longer passes `renderer=` or `parser=` to `NinjaExtraAPI`.
+- `orjson` is removed from `pyproject.toml` and `uv.lock`.
+
+### Response differences for API consumers:
+- `Decimal` values are sent as JSON strings (`"12.50"`), not numbers (`12.5`).
+- Datetimes keep millisecond precision only (microseconds are truncated). UTC values still end in `Z`.
+- Naive datetimes are no longer tagged as UTC; they are sent without a suffix.
+- Non-ASCII text is escaped as `\uXXXX` sequences in the body. Decoded values are unchanged.
 
 ### If you have custom JSON serialization:
 
@@ -123,12 +128,7 @@ orjson natively handles `datetime`, `uuid`, `dataclass`, and `numpy` types. If y
 Make sure your custom API instance includes the renderer/parser:
 
 ```python
-from api.renderers import ORJSONRenderer
-from api.parsers import ORJSONParser
-
 api = NinjaExtraAPI(
-    renderer=ORJSONRenderer(),
-    parser=ORJSONParser(),
     ...
 )
 ```
