@@ -693,6 +693,8 @@ EMAIL_BACKEND = env(
     default="django.core.mail.backends.console.EmailBackend",
 )
 RESEND_API_KEY = env("RESEND_API_KEY", default="")
+SEQUENZY_API_KEY = env("SEQUENZY_API_KEY", default="")
+SEQUENZY_API_URL = env("SEQUENZY_API_URL", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@example.com")
 
 # Anymail integration (used when EMAIL_BACKEND = anymail.backends.resend.EmailBackend)
