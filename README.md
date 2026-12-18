@@ -205,7 +205,6 @@ app_name/
 - **[Celery](https://docs.celeryproject.org/)** - Default task backend; Huey, django-q2, django-rq, and Dramatiq are also supported
 - **[Centrifugo](https://centrifugal.dev/)** - Real-time WebSocket messaging
 - **[Pydantic](https://docs.pydantic.dev/)** - Data validation
-- **[orjson](https://github.com/ijl/orjson)** - High-performance JSON (global renderer)
 
 ### Rust-Powered Toolchain
 
@@ -215,7 +214,6 @@ Performance-critical components use Rust under the hood:
 - **[Ruff](https://docs.astral.sh/ruff/)** - Linting and formatting (replaces flake8/black/isort)
 - **[ty](https://github.com/astral-sh/ty)** - Type checking (alongside mypy)
 - **[Pydantic](https://github.com/pydantic/pydantic)** - Validation engine behind Django Ninja; its Rust core is pinned by Pydantic, not by `pyproject.toml`
-- **[orjson](https://github.com/ijl/orjson)** - JSON serialization (2-10x faster than stdlib)
 - **[django-vcache](https://pypi.org/project/django-vcache/)** - Cache I/O driver (default backend)
 
 ### Development Tools

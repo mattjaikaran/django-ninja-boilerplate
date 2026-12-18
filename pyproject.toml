@@ -76,7 +76,6 @@ dependencies = [
     # Data Validation & Serialization
     "pydantic>=2.5.2",
     "email-validator>=2.1.1",
-    "orjson>=3.10.4",
     # File Processing
     "Pillow>=10.4.0",
     # Utilities
