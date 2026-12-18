@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_serializer, field_validator
 
 from core.schemas.base_schema import CamelCaseSchema
 
@@ -38,6 +38,11 @@ class PlanSchema(CamelCaseSchema):
         if isinstance(v, UUID):
             return str(v)
         return v
+
+    @field_serializer("amount")
+    def amount_as_number(self, value: Decimal) -> float:
+        # Keep the public contract: orjson sent Decimal as a JSON number.
+        return float(value)
 
     @field_validator("created_at", "updated_at", mode="before")
     @classmethod

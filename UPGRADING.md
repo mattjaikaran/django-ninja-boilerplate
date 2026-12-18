@@ -6,6 +6,24 @@ what to do. Apply the sections in order, oldest first. `CHANGELOG.md` has the
 full list. To copy single modules instead of merging, see
 `docs/ADOPTING_UPDATES.md`.
 
+## Unreleased: orjson removed
+
+### API changes for clients
+
+- Datetimes keep millisecond precision; microseconds are dropped. UTC values still end in `Z`.
+- Naive datetimes have no `Z` suffix (they used to be tagged as UTC).
+- Non-ASCII text is `\uXXXX`-escaped in the body. The decoded values are the same.
+- Responses that serialize a `Decimal` as a plain value still send a JSON number. `GET /billing/plans` `amount` is pinned to a number on purpose.
+- Any other `Decimal` field now sends a JSON string (`"12.50"`). Check your clients.
+- A response dict keyed by `date`, `datetime` or `UUID` now raises `TypeError` (a 500). Use string keys.
+- Malformed JSON still returns 400; non-object bodies still return 422.
+
+### Dependencies
+
+| Package | Change | What to do |
+|---|---|---|
+| orjson | Removed | If your own code imports `orjson`, add it back to your `pyproject.toml`. |
+
 ## 1.14.0 to 1.15.0
 
 ### API changes for clients
