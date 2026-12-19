@@ -163,4 +163,4 @@ PyPI releases (GHSA-5mg7-485q-xm76).
 
 | Package | Version | Why |
 |---|---|---|
-| `sentry-sdk[django]` | `>=2.71.0,<3` | Optional Sentry or GlitchTip reporting with PII scrubbing (`core/observability/sentry.py`). `<3`: a proposed breaking change (getsentry/sentry-python#7772) removes `EventScrubber` and the `event_scrubber` option, which the scrubbing depends on. |
+| `sentry-sdk[django]` | `>=2.71.0,<3` | Optional Sentry or GlitchTip reporting with PII scrubbing (`core/observability/sentry.py`). `<3`: a proposed breaking change (getsentry/sentry-python#7772) removes `EventScrubber` and the `event_scrubber` option, which the scrubbing depends on. Verified 2026-12-18: sentry-sdk 3.1.0 has no `sentry_sdk.scrubber.EventScrubber`, so the cap stays until init_sentry is ported to the 3.x data-collection API. |
