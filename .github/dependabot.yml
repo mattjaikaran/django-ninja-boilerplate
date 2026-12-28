@@ -11,7 +11,7 @@ updates:
       - "dependencies"
       - "python"
     commit-message:
-      prefix: "deps(python):"
+      prefix: "chore(deps)"
     groups:
       django:
         patterns:
@@ -38,7 +38,7 @@ updates:
       - "dependencies"
       - "cli"
     commit-message:
-      prefix: "deps(cli):"
+      prefix: "chore(cli)"
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
@@ -51,7 +51,7 @@ updates:
       - "dependencies"
       - "ci"
     commit-message:
-      prefix: "ci:"
+      prefix: "chore(ci)"
 
   # Docker dependencies
   - package-ecosystem: "docker"
@@ -62,4 +62,4 @@ updates:
       - "dependencies"
       - "docker"
     commit-message:
-      prefix: "deps(docker):"
+      prefix: "chore(docker)"
