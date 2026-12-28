@@ -1,7 +1,7 @@
 version: 2
 updates:
-  # Python dependencies
-  - package-ecosystem: "pip"
+  # Python dependencies. "uv" also updates uv.lock, which CI installs from.
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -28,7 +28,7 @@ updates:
           - "mypy*"
 
   # CLI dependencies
-  - package-ecosystem: "pip"
+  - package-ecosystem: "uv"
     directory: "/cli"
     schedule:
       interval: "weekly"
