@@ -110,7 +110,7 @@ class MetricsCollector:
 
     def get_metrics_summary(self) -> dict[str, Any]:
         """Get a summary of collected metrics."""
-        summary = {}
+        summary: dict[str, Any] = {}
 
         # API request metrics
         api_requests = self.metrics.get("api_requests", [])

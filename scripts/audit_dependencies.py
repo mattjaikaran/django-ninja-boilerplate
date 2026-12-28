@@ -16,7 +16,7 @@ Exit: 0 = no unlisted advisory, 1 = advisory found or allow-list invalid/expired
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import subprocess
 import sys
 import tempfile
@@ -27,7 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALLOWLIST = PROJECT_ROOT / "pip-audit-allowlist.toml"
 
 
-def allowed_ids(today: datetime.date) -> tuple[list[str], list[str]]:
+def allowed_ids(today: dt.date) -> tuple[list[str], list[str]]:
     """Return (advisory IDs to ignore, allow-list errors)."""
     if not ALLOWLIST.is_file():
         return [], []
@@ -39,7 +39,7 @@ def allowed_ids(today: datetime.date) -> tuple[list[str], list[str]]:
         expires = entry.get("expires")
         if not entry.get("reason"):
             errors.append(f"{advisory}: add a reason")
-        if not isinstance(expires, datetime.date):
+        if not isinstance(expires, dt.date):
             errors.append(f"{advisory}: add expires = YYYY-MM-DD")
         elif expires < today:
             errors.append(f"{advisory}: allow-list entry expired on {expires}")
@@ -49,7 +49,7 @@ def allowed_ids(today: datetime.date) -> tuple[list[str], list[str]]:
 
 
 def main() -> int:
-    ids, errors = allowed_ids(datetime.datetime.now(datetime.UTC).date())
+    ids, errors = allowed_ids(dt.datetime.now(dt.UTC).date())
     if errors:
         for error in errors:
             print(f"  FAIL {ALLOWLIST.name}: {error}")
