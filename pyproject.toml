@@ -41,8 +41,8 @@ dependencies = [
     "django-redis>=5.4.0",
     "django-valkey>=0.4.1",
     # <3.2: 3.2.0 and later fail to build from source on macOS
-    # (`TcpSettings::set_user_timeout` is Linux-only) and ship no macOS wheel,
-    # so `uv sync` and `just typecheck` break on a Mac. 3.1.1 builds.
+    # (`TcpSettings::set_user_timeout` is Linux-only). No release has a macOS
+    # wheel, so a Mac builds the sdist; 3.1.1 compiles there.
     "django-vcache>=0.1.0,<3.2",
     # API Framework
     # <1.8: django-ninja 1.8 reads `bound_router.template` for webhooks, which
