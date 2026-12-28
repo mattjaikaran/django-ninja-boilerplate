@@ -6,6 +6,11 @@ Individual apps can have their own conftest.py files for app-specific fixtures.
 
 import os
 
+# A push from a worktree runs the hooks with GIT_DIR set to the real
+# repository. Tests that make throwaway repositories would then write there.
+for _name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+    os.environ.pop(_name, None)
+
 import django
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "api.settings.test")
