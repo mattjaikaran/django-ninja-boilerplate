@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Changed: the `sentry` extra needs sentry-sdk 3.1 or later. `init_sentry` uses
+  its `data_collection` option instead of the removed `EventScrubber` (#115).
+
 ### Added
 
 - Added: opt-in read replica. `core.db_routing.read_replica()` sends reads

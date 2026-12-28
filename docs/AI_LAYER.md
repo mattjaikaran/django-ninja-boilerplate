@@ -272,10 +272,11 @@ with `ImproperlyConfigured`, except with `ENVIRONMENT=development`, which logs
 an error and runs without error reporting. `CoreConfig.ready()` starts
 the SDK with:
 
-- `send_default_pii=False`: no user email, IP or cookies from the integrations.
-- `include_local_variables=False`: no stack-frame locals.
-- An event scrubber that filters the SDK's default keys plus this project's
-  secret names (`access_token`, `refresh_token`, `csrftoken`, `x-api-key`,
-  `email`, `code`, and more) at any depth.
+- `data_collection` with every personal category off: no user email, IP,
+  cookies, request bodies, SQL parameters, task arguments or stack-frame
+  locals. Headers and query parameters with a secret name are filtered.
+- `before_send` and `before_send_span`, which filter secret names
+  (`access_token`, `refresh_token`, `csrftoken`, `x-api-key`, `email`, `code`,
+  and more) at any depth, also in data you add yourself.
 
 `SENTRY_TRACES_SAMPLE_RATE` (default `0.0`) turns on performance traces.

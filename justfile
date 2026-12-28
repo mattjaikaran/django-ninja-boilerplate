@@ -20,7 +20,7 @@ export APP_VERSION := trim(read("VERSION"))
 # `just trivy` pass it to the Dockerfiles as a build arg.
 
 # Extras the test suite imports: the task contract test loads every backend.
-test_extras := "--extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq"
+test_extras := "--extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq --extra sentry"
 
 # ---------------------------------------------------------------------------
 # Help
