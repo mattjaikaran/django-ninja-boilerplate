@@ -12,6 +12,14 @@ updates:
       - "python"
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # 1.8 breaks django-ninja-extra (ControllerBoundRouter has no
+      # `template`). Remove once Ninja Extra ships support.
+      - dependency-name: "django-ninja"
+        versions: [">=1.8"]
+      # 3.2+ does not build on macOS (no wheel; Linux-only Rust call).
+      - dependency-name: "django-vcache"
+        versions: [">=3.2"]
     groups:
       django:
         patterns:

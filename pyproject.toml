@@ -40,9 +40,15 @@ dependencies = [
     "django-unfold>=0.52.0",
     "django-redis>=5.4.0",
     "django-valkey>=0.4.1",
-    "django-vcache>=0.1.0",
+    # <3.2: 3.2.0 and later fail to build from source on macOS
+    # (`TcpSettings::set_user_timeout` is Linux-only) and ship no macOS wheel,
+    # so `uv sync` and `just typecheck` break on a Mac. 3.1.1 builds.
+    "django-vcache>=0.1.0,<3.2",
     # API Framework
-    "django-ninja>=1.5.3",
+    # <1.8: django-ninja 1.8 reads `bound_router.template` for webhooks, which
+    # django-ninja-extra's ControllerBoundRouter (0.31.7, latest) lacks, so the
+    # OpenAPI schema raises AttributeError. Lift once Ninja Extra supports it.
+    "django-ninja>=1.5.3,<1.8",
     "django-ninja-extra>=0.31.3",
     "django-ninja-jwt>=5.4.3",
     # Task Queue (Celery). Required: Celery is the default TASK_BACKEND and

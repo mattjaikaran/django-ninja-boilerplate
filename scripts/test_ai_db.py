@@ -25,8 +25,10 @@ import uuid
 IMAGE = "pgvector/pgvector:pg17"
 TESTS = [
     "core/tests/test_ai_helpers.py",
-    "core/tests/test_token_refresh.py::"
-    "test_concurrent_refresh_of_one_token_keeps_the_session",
+    (
+        "core/tests/test_token_refresh.py::"
+        "test_concurrent_refresh_of_one_token_keeps_the_session"
+    ),
 ]
 
 

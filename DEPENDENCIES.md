@@ -6,6 +6,21 @@ without a matching entry here.
 
 ## Tooling changes
 
+- Updated the Python dependencies in `uv.lock` and `cli/uv.lock` (Dependabot
+  PRs 117 to 131): the django group (`django-debug-toolbar` 9, `django-redis`
+  7, `django-js-asset` 5, `django-vcache` 3, `rq` 3, `django-unfold` 0.113 and
+  others), pytest 9.2, mypy 2.5, ruff 0.17, the OpenTelemetry 0.67b2 and
+  1.46.2 set, and the CLI's `httpx`, `gitpython`, `ruff`. Only one range
+  changed: `django-ninja` is capped at `<1.8` and Dependabot ignores 1.8 and
+  later. django-ninja 1.8.0 reads `bound_router.template` while building the
+  OpenAPI webhooks, and `django-ninja-extra` 0.31.7 (latest) has no
+  `template` on `ControllerBoundRouter`, so every schema request raised
+  `AttributeError`. The lock keeps django-ninja at 1.7.3. mypy 2 also needed
+  `summary` in `core/monitoring/metrics.py` annotated as `dict[str, Any]`.
+  `django-vcache` is capped at `<3.2` (locked at 3.1.1, not the 3.4.0 that
+  Dependabot proposed): 3.2.0 and later have no macOS wheel and their source
+  build fails on macOS, which breaks `uv sync` and `just typecheck` there.
+  Dependabot ignores 3.2 and later; lift it once a release builds on macOS.
 - Removed the `unit` pytest marker. The lean testing policy has no unit
   tests, and nothing selects by it. No package changed.
 - Added `pyyaml` (`>=6.0.2`) as a base dependency. The `journeys` admin page
