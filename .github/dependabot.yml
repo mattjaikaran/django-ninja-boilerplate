@@ -34,6 +34,12 @@ updates:
         patterns:
           - "ruff*"
           - "mypy*"
+      python-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # CLI dependencies
   - package-ecosystem: "uv"
@@ -47,6 +53,13 @@ updates:
       - "cli"
     commit-message:
       prefix: "chore(cli)"
+    groups:
+      cli-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
@@ -60,6 +73,13 @@ updates:
       - "ci"
     commit-message:
       prefix: "chore(ci)"
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # Docker dependencies
   - package-ecosystem: "docker"
@@ -71,3 +91,10 @@ updates:
       - "docker"
     commit-message:
       prefix: "chore(docker)"
+    groups:
+      docker-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
