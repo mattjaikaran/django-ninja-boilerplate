@@ -6,25 +6,54 @@ every other ``ENVIRONMENT`` refuses to start. GlitchTip accepts the same SDK
 and DSN format.
 
 What leaves the process:
-- ``send_default_pii=False``: no user email, username, IP, cookies or request
-  bodies from the integrations.
-- ``include_local_variables=False``: no stack-frame locals, which can hold
-  tokens, passwords or user data.
-- The event scrubber removes the keys in ``SCRUBBED_KEYS`` (exact match,
-  case-insensitive) at any depth, on top of the SDK defaults.
+- ``DATA_COLLECTION``: no user email, username, IP, cookies, request bodies,
+  SQL parameters or task arguments from the integrations, and no stack-frame
+  locals, which can hold tokens, passwords or user data. Headers and query
+  parameters whose name contains a ``SCRUBBED_KEYS`` term are filtered.
+- ``_scrub_event`` and ``_scrub_span`` filter the keys in ``SCRUBBED_KEYS``
+  (exact match, case-insensitive) at any depth, also in data the project adds
+  itself, such as ``extra``.
 """
 
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from django.core.exceptions import ImproperlyConfigured
 
 logger = logging.getLogger(__name__)
 
-# Names this project uses for secrets that the SDK's exact-match default
-# denylist does not cover (auth cookies, headers, settings).
+FILTERED = "[Filtered]"
+
+# Names of secrets and personal data. sentry-sdk 3 filters only what its
+# integrations collect, so the generic names are listed here too.
 SCRUBBED_KEYS = [
+    "password",
+    "passwd",
+    "secret",
+    "api_key",
+    "apikey",
+    "auth",
+    "authorization",
+    "proxy-authorization",
+    "credentials",
+    "private_key",
+    "privatekey",
+    "token",
+    "session",
+    "sessionid",
+    "cookie",
+    "set_cookie",
+    "set-cookie",
+    "csrf",
+    "csrf_token",
+    "x_forwarded_for",
+    "x-forwarded-for",
+    "x_real_ip",
+    "x-real-ip",
+    "ip_address",
+    "remote_addr",
     "access",
     "access_token",
     "refresh",
@@ -45,6 +74,50 @@ SCRUBBED_KEYS = [
     "email",
 ]
 
+_SCRUBBED = frozenset(SCRUBBED_KEYS)
+_BY_NAME = {"mode": "denylist", "terms": SCRUBBED_KEYS}
+# Every category the SDK would collect by default, turned off or filtered.
+DATA_COLLECTION: Any = {
+    "user_info": False,
+    "cookies": {"mode": "off"},
+    "http_headers": {"request": _BY_NAME},
+    "http_bodies": [],
+    "url_query_params": _BY_NAME,
+    "graphql": {"document": False, "variables": False},
+    "gen_ai": {"inputs": False, "outputs": False},
+    "mcp": {"inputs": False, "outputs": False},
+    "database_query_data": False,
+    "queues": False,
+    "stack_frame_variables": False,
+}
+# The event parts that hold free-form data. The exception and SDK parts have
+# fixed keys, and stack-frame locals are never collected.
+_SCRUBBED_PARTS = ("request", "extra", "user", "contexts", "breadcrumbs", "tags")
+
+
+def _scrub(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: FILTERED if str(key).lower() in _SCRUBBED else _scrub(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return [_scrub(item) for item in value]
+    return value
+
+
+def _scrub_event(event: Any, _hint: Any) -> Any:
+    for part in _SCRUBBED_PARTS:
+        if part in event:
+            event[part] = _scrub(event[part])
+    return event
+
+
+def _scrub_span(span: Any, _hint: Any) -> Any:
+    if "attributes" in span:
+        span["attributes"] = _scrub(span["attributes"])
+    return span
+
 
 def init_sentry(
     *, dsn: str, environment: str, release: str, traces_sample_rate: float
@@ -59,7 +132,6 @@ def init_sentry(
     try:
         import sentry_sdk
         from sentry_sdk.integrations.django import DjangoIntegration
-        from sentry_sdk.scrubber import DEFAULT_DENYLIST, EventScrubber
     except ImportError as exc:
         message = (
             "SENTRY_DSN is set but sentry-sdk is not installed. Install the "
@@ -77,10 +149,8 @@ def init_sentry(
         release=release,
         traces_sample_rate=traces_sample_rate,
         integrations=[DjangoIntegration()],
-        send_default_pii=False,
-        include_local_variables=False,
-        event_scrubber=EventScrubber(
-            denylist=[*DEFAULT_DENYLIST, *SCRUBBED_KEYS], recursive=True
-        ),
+        data_collection=DATA_COLLECTION,
+        before_send=_scrub_event,
+        before_send_span=_scrub_span,
     )
     return True

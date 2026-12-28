@@ -154,7 +154,7 @@ jobs:
         with:
           tool: just
       - name: Install dependencies
-        run: uv sync --locked --extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq
+        run: uv sync --locked --extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq --extra sentry
       - name: Tests
         run: just test-all
 
@@ -268,7 +268,7 @@ jobs:
         with:
           tool: just
       - name: Install dependencies
-        run: uv sync --locked --extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq
+        run: uv sync --locked --extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq --extra sentry
       - name: Quick gauntlet
         run: just gauntlet-quick
 
@@ -287,7 +287,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: false
       - name: Install dependencies
-        run: uv sync --locked --extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq
+        run: uv sync --locked --extra dev --extra huey --extra django-q --extra django-rq --extra dramatiq --extra sentry
       - name: Smoke tests
         env:
           DJANGO_READ_DOT_ENV: "0"
