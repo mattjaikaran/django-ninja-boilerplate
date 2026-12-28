@@ -9,3 +9,9 @@
 # package = "example"
 # reason = "No fixed release; the affected API is not called."
 # expires = 2026-12-31
+
+[[ignore]]
+id = "CVE-2026-137940"
+package = "pillow"
+reason = "No fixed release. The crash is in ImageMath divide and modulo, which this project never calls."
+expires = 2027-01-31
